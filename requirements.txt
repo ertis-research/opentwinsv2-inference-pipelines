@@ -6,6 +6,5 @@ pydantic-settings
 kubernetes
 python-multipart
 python-dotenv
-pytest
 httpx
-pytest-mock
+psycopg[binary]

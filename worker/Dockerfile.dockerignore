@@ -1,3 +1,19 @@
-venv/
-__pycache__/
-.git/
+# Docker build context of the worker image (worker/Dockerfile, built from the repository root).
+# Everything is excluded except what that Dockerfile copies, so secrets and local data never enter the build.
+# A new file copied by worker/Dockerfile must also be added here.
+*
+!worker/
+!src/
+src/*
+!src/__init__.py
+!src/services/
+src/services/*
+!src/services/__init__.py
+!src/services/bentloy_service.py
+!src/services/wot_service.py
+
+# Not needed inside the image
+worker/Dockerfile
+worker/Dockerfile.dockerignore
+**/__pycache__/
+**/*.py[cod]

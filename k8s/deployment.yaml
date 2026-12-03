@@ -1,0 +1,74 @@
+# Storage (see README, "Pipeline store"):
+# - Default (DB_BACKEND=sqlite): the database is a file in the inference-pipelines-data volume below.
+#   Deleting this claim can delete the database.
+# - PostgreSQL: DB_BACKEND=postgres and the POSTGRES_* variables, in the .env secret or in the optional
+#   "inference-pipelines-postgres" Secret; the volume is then unused.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: inference-pipelines-data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inference-pipelines
+  labels:
+    app: inference-pipelines
+spec:
+  replicas: 1 # SQLite allows a single API pod: use DB_BACKEND=postgres for more replicas
+  strategy:
+    type: Recreate # The ReadWriteOnce volume cannot be mounted by two pods at once
+    rollingUpdate: null # Clears the old default, which Recreate rejects
+  selector:
+    matchLabels:
+      app: inference-pipelines
+  template:
+    metadata:
+      labels:
+        app: inference-pipelines
+    spec:
+      serviceAccountName: inference-pipelines-sa
+      imagePullSecrets:
+        - name: model-registry-creds
+      containers:
+      - name: inference-pipelines
+        image: YOUR_REGISTRY/YOUR_PROJECT/inference-pipelines:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8000
+        envFrom:
+        - secretRef:
+            name: inference-pipelines-config
+        - secretRef:
+            name: inference-pipelines-postgres
+            optional: true
+        env:
+        # "env" takes precedence over "envFrom": a secret made from a local .env may hold ./data/...
+        - name: SQLITE_PATH
+          value: /data/inference-pipelines.db
+        volumeMounts:
+        - name: data
+          mountPath: /data
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: inference-pipelines-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inference-pipelines-service
+spec:
+  type: LoadBalancer   # Use LoadBalancer for cloud clusters, or NodePort/ClusterIP for local
+  selector:
+    app: inference-pipelines
+  ports:
+  - protocol: TCP
+    port: 8000          # Port exposed to the outside
+    targetPort: 8000   # Port uvicorn is listening on inside the container

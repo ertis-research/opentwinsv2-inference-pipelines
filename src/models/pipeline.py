@@ -1,8 +1,8 @@
 from sqlalchemy import Column, Integer, String, Text
 from src.database import Base
 
-class Automation(Base):
-    __tablename__ = "automations"
+class Pipeline(Base):
+    __tablename__ = "automations"  # kept from the old name: renaming it would hide existing rows
 
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, index=True)
@@ -11,3 +11,4 @@ class Automation(Base):
     source_things = Column(Text) # JSON string
     ml_model = Column(String)
     target_events = Column(Text) # JSON string
+    static_inputs = Column(Text, nullable=True) # JSON string; NULL (rows made before this column) means {}

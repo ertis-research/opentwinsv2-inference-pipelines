@@ -1,0 +1,44 @@
+# Docker build context of the API image (Dockerfile): it only needs requirements.txt and src/.
+# The worker image has its own list, worker/Dockerfile.dockerignore. Docker uses that one with BuildKit.
+# Older builders read this file for both images, so worker/ and src/ must NOT be excluded here.
+
+# Secrets and local environment values
+.env
+.env.*
+CLAUDE.local.md
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv/
+
+# Git
+.git/
+.gitignore
+
+# Python cache and compiled files
+**/__pycache__/
+**/*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# IDE, Claude Code and local configs
+.vscode/
+.idea/
+.claude/
+
+# Local pipeline store (SQLite); in the cluster it lives in the /data volume
+data/
+**/*.db
+**/*.sqlite3
+
+# Not needed inside the images
+k8s/
+tests/
+requirements-dev.txt
+Dockerfile
+.dockerignore
+*.md

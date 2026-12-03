@@ -6,13 +6,13 @@ metadata:
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: opentrack-api-sa
+  name: inference-pipelines-sa
   namespace: YOUR_K8S_NAMESPACE
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: opentrack-api-cluster-role
+  name: inference-pipelines-cluster-role
 rules:
 - apiGroups: ["batch"]
   resources: ["cronjobs", "jobs"]
@@ -24,13 +24,13 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: opentrack-api-rolebinding
+  name: inference-pipelines-rolebinding
   namespace: YOUR_K8S_NAMESPACE
 subjects:
 - kind: ServiceAccount
-  name: opentrack-api-sa
+  name: inference-pipelines-sa
   namespace: YOUR_K8S_NAMESPACE
 roleRef:
   kind: ClusterRole
-  name: opentrack-api-cluster-role
+  name: inference-pipelines-cluster-role
   apiGroup: rbac.authorization.k8s.io
